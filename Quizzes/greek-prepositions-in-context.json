@@ -1,0 +1,52 @@
+[
+  {
+    "word": "εἰς τὸν οἶκον",
+    "answer": "Into the house",
+    "explanation": "εἰς takes the accusative and expresses movement into or towards a place."
+  },
+  {
+    "word": "ἐν τῷ οἴκῳ",
+    "answer": "In the house",
+    "explanation": "ἐν takes the dative and indicates location here."
+  },
+  {
+    "word": "ἐκ τοῦ οἴκου",
+    "answer": "Out of the house",
+    "explanation": "ἐκ takes the genitive and indicates movement from inside a place."
+  },
+  {
+    "word": "πρὸ τοῦ οἴκου",
+    "answer": "In front of the house",
+    "explanation": "πρό takes the genitive. Here it describes a position in front of something."
+  },
+  {
+    "word": "περὶ τὸν οἶκον",
+    "answer": "Around the house",
+    "explanation": "περί with the accusative can describe a position or movement around something."
+  },
+  {
+    "word": "ἀπὸ τῆς θαλάσσης",
+    "answer": "Away from the sea",
+    "explanation": "ἀπό takes the genitive and marks separation or movement away from a place."
+  },
+  {
+    "word": "διὰ τῆς πόλεως",
+    "answer": "Through the city",
+    "explanation": "διά with the genitive describes passage through a place."
+  },
+  {
+    "word": "μετὰ τοῦ φίλου",
+    "answer": "With the friend",
+    "explanation": "μετά with the genitive expresses accompaniment."
+  },
+  {
+    "word": "μετὰ τὸ δεῖπνον",
+    "answer": "After dinner",
+    "explanation": "μετά with the accusative expresses sequence in time."
+  },
+  {
+    "word": "ἄνευ τοῦ φίλου",
+    "answer": "Without the friend",
+    "explanation": "ἄνευ takes the genitive and means “without.”"
+  }
+]

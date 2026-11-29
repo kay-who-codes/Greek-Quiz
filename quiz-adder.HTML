@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Adder · Greek Quiz</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --surface: #fff;
+  --page: #edf3ff;
+  --text: #172747;
+  --muted: #52617c;
+  --line: #c5d1e7;
+  --accent: #254bc3;
+  --on-accent: #fff;
+  --danger: #a12d45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #19253c;
+    --page: #10192b;
+    --text: #edf2ff;
+    --muted: #bdcbe7;
+    --line: #435578;
+    --accent: #aabaff;
+    --on-accent: #132044;
+    --danger: #ffb9ca;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  width: min(48rem, calc(100% - 2rem));
+  margin: 2rem auto;
+}
+
+h1 { margin: .65rem 0 1rem; }
+h2 { margin: 0 0 .8rem; font-size: 1.25rem; }
+p { margin: .55rem 0 1rem; }
+a { color: var(--accent); }
+
+.card {
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+button, input, textarea {
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .6; }
+button.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+label { display: block; margin: .75rem 0 .35rem; font-weight: 650; }
+input, textarea { width: 100%; }
+textarea { resize: vertical; }
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+
+legend { padding: 0 .35rem; font-weight: 700; }
+fieldset button { margin-top: .75rem; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+#catalogList, #previewList { padding-left: 1.3rem; }
+#status { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./index.html">Back to Greek Quiz</a>
+  <h1>Quiz Adder</h1>
+
+  <section class="card" aria-labelledby="catalogTitle">
+    <h2 id="catalogTitle">Existing quiz modes</h2>
+    <p id="catalogSource" class="muted">Loading Quizzes/index.json…</p>
+    <ul id="catalogList"></ul>
+    <div class="actions">
+      <button type="button" id="connect" hidden>Connect local Quizzes folder</button>
+      <button type="button" id="reload">Reload published catalog</button>
+    </div>
+  </section>
+
+  <details class="card" id="bulkImport">
+  <summary>Paste a complete quiz</summary>
+  <label for="quizImport">Quiz JSON</label>
+  <textarea id="quizImport" rows="8" spellcheck="false"
+            placeholder="Paste the complete quiz JSON here"></textarea>
+  <button type="button" id="importQuiz" class="primary">Import and review</button>
+  <p id="importStatus" role="status"></p>
+</details>
+
+  <form id="wizard">
+    <section id="stepDetails" class="card" aria-labelledby="detailsTitle">
+      <h2 id="detailsTitle" tabindex="-1">1. Name the quiz</h2>
+
+      <label for="title">Quiz title</label>
+      <input id="title" required placeholder="Identify the Verb Form">
+
+      <label for="prompt">Instruction shown above each Greek form</label>
+      <input id="prompt" required placeholder="Identify the person and number">
+
+      <p class="muted" id="filename"></p>
+      <button type="submit" class="primary">Add questions</button>
+    </section>
+
+    <section id="stepQuestions" class="card" aria-labelledby="questionsTitle" hidden>
+      <h2 id="questionsTitle" tabindex="-1">2. Add questions</h2>
+      <p class="muted">
+        The quiz uses other answers from this bank as wrong choices.
+        Include four distinct answers to give each question four choices.
+      </p>
+      <div id="questions"></div>
+      <div class="actions">
+        <button type="button" id="backDetails">Back</button>
+        <button type="button" id="addQuestion">Add another question</button>
+        <button type="submit" class="primary">Review and save</button>
+      </div>
+    </section>
+
+    <section id="stepSave" class="card" aria-labelledby="saveTitle" hidden>
+      <h2 id="saveTitle" tabindex="-1">3. Review and save</h2>
+      <p id="summary"></p>
+      <ol id="previewList"></ol>
+      <p class="muted">
+        If you download the files, place the new quiz JSON in Quizzes and replace
+        Quizzes/index.json with the updated catalog.
+      </p>
+      <div class="actions">
+        <button type="button" id="backQuestions">Back</button>
+        <button type="button" id="save" class="primary" hidden>Save both to Quizzes</button>
+        <button type="button" id="downloadBank">Download quiz JSON</button>
+        <button type="button" id="downloadCatalog">Download updated index.json</button>
+      </div>
+    </section>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <template id="questionTemplate">
+    <fieldset>
+      <legend></legend>
+
+      <label>Greek word or phrase
+        <input name="word" lang="grc" required>
+      </label>
+
+      <label>Correct answer
+        <input name="answer" required>
+      </label>
+
+      <label>Translation (optional)
+        <input name="translation">
+      </label>
+
+      <label>Explanation (optional)
+        <textarea name="explanation" rows="2"></textarea>
+      </label>
+
+      <button type="button" class="remove">Remove question</button>
+    </fieldset>
+  </template>
+</main>
+
+<script>
+const byId = id => document.getElementById(id);
+const wizard = byId("wizard");
+const titleInput = byId("title");
+const promptInput = byId("prompt");
+const questionList = byId("questions");
+const connect = byId("connect");
+const reload = byId("reload");
+const save = byId("save");
+const downloadBank = byId("downloadBank");
+const downloadCatalog = byId("downloadCatalog");
+const catalogUrl = new URL("./Quizzes/index.json", document.baseURI);
+const steps = ["stepDetails", "stepQuestions", "stepSave"];
+const headings = ["detailsTitle", "questionsTitle", "saveTitle"];
+
+let catalog = null;
+let folder = null;
+let step = 0;
+let busy = false;
+
+function status(message, isError = false) {
+  const element = byId("status");
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+function setBusy(value) {
+  busy = value;
+  connect.disabled = value;
+  reload.disabled = value;
+  save.disabled = value;
+  downloadBank.disabled = value;
+  downloadCatalog.disabled = value;
+}
+
+function validateCatalog(value) {
+  if (!Array.isArray(value)) throw new Error("index.json must contain an array.");
+
+  const ids = new Set();
+  const files = new Set();
+  const keys = ["id", "title", "file", "prompt", "wordKey", "answerKey"];
+
+  for (const mode of value) {
+    if (!keys.every(key => typeof mode?.[key] === "string" && mode[key].trim()) ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(mode.id) ||
+        !/^[a-z0-9][a-z0-9_-]*\.json$/i.test(mode.file) ||
+        mode.file.toLowerCase() === "index.json" ||
+        ids.has(mode.id) || files.has(mode.file.toLowerCase())) {
+      throw new Error("index.json contains an invalid or duplicate mode.");
+    }
+
+    ids.add(mode.id);
+    files.add(mode.file.toLowerCase());
+  }
+
+  return value;
+}
+
+async function readLocalCatalog(directory) {
+  const handle = await directory.getFileHandle("index.json");
+  const file = await handle.getFile();
+  return validateCatalog(JSON.parse(await file.text()));
+}
+
+function showCatalog(value, source) {
+  catalog = value;
+  byId("catalogSource").textContent = source;
+  const list = byId("catalogList");
+  list.replaceChildren();
+
+  for (const mode of catalog) {
+    const item = document.createElement("li");
+    item.textContent = mode.title + " · " + mode.file;
+    list.append(item);
+  }
+
+  if (!catalog.length) {
+    const item = document.createElement("li");
+    item.textContent = "No modes registered yet.";
+    list.append(item);
+  }
+
+  save.hidden = !folder;
+}
+
+async function loadPublishedCatalog() {
+  if (busy) return;
+  setBusy(true);
+
+  try {
+    const response = await fetch(catalogUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const value = validateCatalog(await response.json());
+
+    folder = null;
+    showCatalog(value, "Published catalog");
+    status("");
+  } catch (error) {
+    if (!catalog) {
+      byId("catalogSource").textContent = "Published catalog is unavailable.";
+    }
+    status("Could not read Quizzes/index.json. " + error.message, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+connect.hidden = typeof window.showDirectoryPicker !== "function";
+
+connect.addEventListener("click", async () => {
+  if (busy) return;
+  setBusy(true);
+
+  try {
+    const directory = await window.showDirectoryPicker({ mode: "readwrite" });
+    const value = await readLocalCatalog(directory);
+
+    folder = directory;
+    showCatalog(value, "Local folder · " + directory.name);
+    status("Local folder connected.");
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      status("Select the Quizzes folder that contains index.json. " + error.message, true);
+    }
+  } finally {
+    setBusy(false);
+  }
+});
+
+reload.addEventListener("click", loadPublishedCatalog);
+
+function showStep(index) {
+  step = index;
+  steps.forEach((id, position) => {
+    const section = byId(id);
+    section.hidden = position !== index;
+
+    // Only the visible step participates in form validation.
+    for (const control of section.querySelectorAll("input, textarea")) {
+      control.disabled = position !== index;
+    }
+  });
+
+  byId(headings[index]).focus();
+  status("");
+}
+
+function quizId(title) {
+  return title.normalize("NFKD")
+    .replace(/\p{Mark}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+titleInput.addEventListener("input", () => {
+  const id = quizId(titleInput.value);
+  byId("filename").textContent = id ? "Filename " + id + ".json" : "";
+});
+
+function renumberQuestions() {
+  const cards = [...questionList.children];
+  cards.forEach((card, index) => {
+    card.querySelector("legend").textContent = "Question " + (index + 1);
+    card.querySelector(".remove").disabled = cards.length === 1;
+  });
+}
+
+function addQuestion(moveFocus = true) {
+  const card = byId("questionTemplate").content.firstElementChild.cloneNode(true);
+  card.querySelector(".remove").addEventListener("click", () => {
+    const neighbour = card.nextElementSibling || card.previousElementSibling;
+    card.remove();
+    renumberQuestions();
+    neighbour.querySelector("input").focus();
+  });
+
+  questionList.append(card);
+  renumberQuestions();
+  if (moveFocus) card.querySelector("input").focus();
+}
+
+byId("addQuestion").addEventListener("click", () => addQuestion());
+byId("backDetails").addEventListener("click", () => showStep(0));
+byId("backQuestions").addEventListener("click", () => showStep(1));
+
+function readQuestions() {
+  return [...questionList.children].map((card, index) => {
+    const read = name => card.querySelector('[name="' + name + '"]').value.trim();
+    const word = read("word");
+    const answer = read("answer");
+    const translation = read("translation");
+    const explanation = read("explanation");
+
+    if (!word || !answer) {
+      throw new Error("Question " + (index + 1) + " needs a Greek prompt and correct answer.");
+    }
+
+    return {
+      word,
+      answer,
+      ...(translation ? { translation } : {}),
+      ...(explanation ? { explanation } : {})
+    };
+  });
+}
+
+function buildOutput(currentCatalog) {
+  if (!currentCatalog) throw new Error("Load or connect your quiz catalog first.");
+
+  const title = titleInput.value.trim();
+  const prompt = promptInput.value.trim();
+  const id = quizId(title);
+  if (!id || !prompt) {
+    throw new Error("Enter an instruction and a title containing at least one A–Z letter or digit.");
+  }
+
+  const file = id + ".json";
+  if (file === "index.json" ||
+      currentCatalog.some(mode => mode.id === id || mode.file.toLowerCase() === file)) {
+    throw new Error("That filename is already in use. Choose a different quiz title.");
+  }
+
+  const questions = readQuestions();
+  const entry = { id, title, file, prompt, wordKey: "word", answerKey: "answer" };
+  return { file, questions, catalog: [...currentCatalog, entry] };
+}
+
+wizard.addEventListener("submit", event => {
+  event.preventDefault();
+
+  try {
+    if (step === 0) {
+      if (!quizId(titleInput.value) || !promptInput.value.trim()) {
+        throw new Error("Enter an instruction and a title containing at least one A–Z letter or digit.");
+      }
+
+      showStep(1);
+      return;
+    }
+
+    if (step !== 1) return;
+
+    const output = buildOutput(catalog);
+    const uniqueAnswers = new Set(output.questions.map(item => item.answer)).size;
+    byId("summary").textContent =
+      output.file + " · " + output.questions.length + " questions · " +
+      uniqueAnswers + " distinct answers";
+
+    const list = byId("previewList");
+    list.replaceChildren();
+
+    for (const question of output.questions) {
+      const item = document.createElement("li");
+      const greek = document.createElement("span");
+      greek.lang = "grc";
+      greek.textContent = question.word;
+      item.append(greek, " — " + question.answer);
+      list.append(item);
+    }
+
+    showStep(2);
+
+    if (uniqueAnswers < 4) {
+      status("This bank will show fewer than four choices per question.");
+    }
+  } catch (error) {
+    status(error.message, true);
+  }
+});
+
+function jsonText(value) {
+  return JSON.stringify(value, null, 2) + "\n";
+}
+
+function downloadJson(filename, value) {
+  const blob = new Blob([jsonText(value)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+downloadBank.addEventListener("click", () => {
+  try {
+    const output = buildOutput(catalog);
+    downloadJson(output.file, output.questions);
+  } catch (error) {
+    status(error.message, true);
+  }
+});
+
+downloadCatalog.addEventListener("click", async () => {
+  if (busy) return;
+  setBusy(true);
+
+  try {
+    let latest;
+    if (folder) {
+      latest = await readLocalCatalog(folder);
+    } else {
+      const response = await fetch(catalogUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not refresh the published catalog.");
+      latest = validateCatalog(await response.json());
+    }
+
+    const output = buildOutput(latest);
+    downloadJson("index.json", output.catalog);
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+async function writeJson(handle, value) {
+  const writer = await handle.createWritable();
+  try {
+    await writer.write(jsonText(value));
+    await writer.close();
+  } catch (error) {
+    await writer.abort().catch(() => {});
+    throw error;
+  }
+}
+
+save.addEventListener("click", async () => {
+  if (busy || !folder) return;
+  setBusy(true);
+  let savedBank = "";
+
+  try {
+    // Read the local catalog immediately before saving so newer modes are included.
+    const latest = await readLocalCatalog(folder);
+    const output = buildOutput(latest);
+
+    // Check for files that exist in the folder but are absent from the catalog.
+    for await (const name of folder.keys()) {
+      if (name.toLowerCase() === output.file) {
+        const existing = await (await folder.getFileHandle(name)).getFile();
+        const existingQuestions = JSON.parse(await existing.text());
+        if (jsonText(existingQuestions) !== jsonText(output.questions)) {
+          throw new Error(output.file + " already exists with different content.");
+        }
+        savedBank = name;
+        break;
+      }
+    }
+
+    if (!savedBank) {
+      const bankHandle = await folder.getFileHandle(output.file, { create: true });
+      await writeJson(bankHandle, output.questions);
+      savedBank = output.file;
+    }
+
+    const catalogHandle = await folder.getFileHandle("index.json");
+    await writeJson(catalogHandle, output.catalog);
+    showCatalog(output.catalog, "Local folder · " + folder.name);
+
+    wizard.reset();
+    questionList.replaceChildren();
+    addQuestion(false);
+    byId("filename").textContent = "";
+    showStep(0);
+    status("Saved " + output.file + " and updated index.json.");
+  } catch (error) {
+    status(
+      savedBank
+        ? savedBank + " is in the folder, but index.json could not be updated. Retry Save both. " +
+          error.message
+        : "Could not save the quiz. " + error.message,
+      true
+    );
+  } finally {
+    setBusy(false);
+  }
+});
+
+byId("importQuiz").addEventListener("click", () => {
+  const message = byId("importStatus");
+  message.textContent = "";
+  message.classList.remove("error");
+
+  try {
+    const imported = JSON.parse(byId("quizImport").value);
+    const text = value => typeof value === "string" ? value.trim() : "";
+
+    if (!text(imported?.title) || !quizId(imported.title) ||
+        !text(imported.prompt) ||
+        !Array.isArray(imported.questions) || !imported.questions.length) {
+      throw new Error("Include a quiz title, an instruction, and at least one question.");
+    }
+
+    const questions = imported.questions.map((row, index) => {
+      const word = text(row?.word);
+      const answer = text(row?.answer);
+
+      if (!word || !answer) {
+        throw new Error("Question " + (index + 1) + " needs a word and an answer.");
+      }
+
+      return {
+        word,
+        answer,
+        translation: text(row.translation),
+        explanation: text(row.explanation)
+      };
+    });
+
+    const hasDraft = titleInput.value.trim() || promptInput.value.trim() ||
+      [...questionList.querySelectorAll("input, textarea")]
+        .some(field => field.value.trim());
+
+    if (hasDraft && !window.confirm("Replace the quiz currently in the wizard?")) return;
+
+    titleInput.value = imported.title.trim();
+    promptInput.value = imported.prompt.trim();
+    titleInput.dispatchEvent(new Event("input"));
+
+    questionList.replaceChildren();
+
+    for (const question of questions) {
+      addQuestion(false);
+      const card = questionList.lastElementChild;
+
+      for (const [name, value] of Object.entries(question)) {
+        card.querySelector('[name="' + name + '"]').value = value;
+      }
+    }
+
+    byId("bulkImport").open = false;
+    showStep(1);
+    wizard.requestSubmit();
+  } catch (error) {
+    message.classList.add("error");
+    message.textContent = "Could not import the quiz. " + error.message;
+  }
+});
+
+const draftKey = "greek-quiz-adder-draft:" + location.pathname;
+const importBox = byId("quizImport");
+const draftFields = ["word", "answer", "translation", "explanation"];
+
+function saveDraft() {
+  const draft = {
+    title: titleInput.value,
+    prompt: promptInput.value,
+    pastedJson: importBox.value,
+    step,
+    questions: [...questionList.children].map(card =>
+      Object.fromEntries(draftFields.map(name => [
+        name,
+        card.querySelector('[name="' + name + '"]').value
+      ]))
+    )
+  };
+
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  } catch (error) {
+    console.warn("Could not save the quiz draft in this tab.", error);
+  }
+}
+
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    if (!draft || !Array.isArray(draft.questions)) return null;
+
+    titleInput.value = draft.title ?? "";
+    promptInput.value = draft.prompt ?? "";
+    importBox.value = draft.pastedJson ?? "";
+
+    const id = quizId(titleInput.value);
+    byId("filename").textContent = id ? "Filename " + id + ".json" : "";
+
+    questionList.replaceChildren();
+
+    for (const question of draft.questions) {
+      addQuestion(false);
+      const card = questionList.lastElementChild;
+
+      for (const name of draftFields) {
+        card.querySelector('[name="' + name + '"]').value = question?.[name] ?? "";
+      }
+    }
+
+    return draft;
+  } catch (error) {
+    console.warn("Could not restore the quiz draft.", error);
+    return null;
+  }
+}
+
+// The wizard resets the form after a successful direct save.
+wizard.addEventListener("reset", () => {
+  importBox.value = "";
+});
+
+wizard.addEventListener("input", saveDraft);
+importBox.addEventListener("input", saveDraft);
+window.addEventListener("pagehide", saveDraft);
+
+// Save before the existing download handlers run.
+for (const button of [downloadBank, downloadCatalog, save]) {
+  button.addEventListener("click", saveDraft, { capture: true });
+}
+
+// Save again after the import handler has filled the fields and changed steps.
+byId("importQuiz").addEventListener("click", saveDraft);
+
+async function startWizard() {
+  const draft = restoreDraft();
+  if (!questionList.children.length) addQuestion(false);
+
+  showStep(draft?.step >= 1 ? 1 : 0);
+  await loadPublishedCatalog();
+
+  if (draft?.step === 2 && step === 1 && catalog && wizard.checkValidity()) {
+    wizard.requestSubmit();
+  }
+}
+
+startWizard();
+</script>
+</body>
+</html>

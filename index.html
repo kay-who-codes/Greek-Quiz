@@ -1,333 +1,1043 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🇬🇷 Greek Quiz</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <!-- App icons -->
+<link rel="icon" type="image/x-icon" href="AppFiles/Icons/favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="AppFiles/Logos/AppIcon192px.png">
+<link rel="icon" type="image/png" sizes="512x512" href="AppFiles/Logos/AppIcon512px.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1210">
+<!-- End app icons -->
+
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gentium+Plus:wght@400;700&amp;display=swap">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greek Quiz</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef4ff;
+  --surface: #fff;
+  --soft: #f3f6fd;
+  --ink: #172747;
+  --muted: #516282;
+  --line: #ced9ed;
+  --accent: #254bc3;
+  --on-accent: #fff;
+  --good: #176344;
+  --good-bg: #e6f6ec;
+  --bad: #a12d45;
+  --bad-bg: #fbeaf0;
+  --shadow: 0 16px 48px #263d731a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10192b;
+  --surface: #19253c;
+  --soft: #202f4c;
+  --ink: #edf2ff;
+  --muted: #bac7e2;
+  --line: #405172;
+  --accent: #aabaff;
+  --on-accent: #132044;
+  --good: #a4eac6;
+  --good-bg: #193b35;
+  --bad: #ffb9ca;
+  --bad-bg: #482a40;
+  --shadow: 0 16px 48px #05091455;
+}
+
+[lang="grc"] {
+  font-family: "Gentium Plus", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0, var(--soft), var(--bg) 65%) fixed;
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+
+button, select {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+button:hover:not(:disabled) { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  max-width: 72rem;
+  margin: auto;
+  padding: .75rem clamp(.85rem, 4vw, 2rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand svg { flex: none; }
+
+#kwc-repo-search { flex: 0 1 22rem; min-width: 0; margin-left: auto; }
+#kwc-repo-search .kwc-bar { min-height: 44px; }
+#kwc-repo-search .kwc-input { font-size: 16px; }
+
+#kwc-repo-search .kwc-bar:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main {
+  width: min(48rem, calc(100% - 2rem));
+  margin: clamp(1.25rem, 5vw, 3.5rem) auto;
+}
+
+h1 { margin: 0 0 1rem; font-size: clamp(1.65rem, 4vw, 2.4rem); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.card {
+  min-width: 0;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+label { display: block; margin-bottom: .45rem; font-weight: 700; }
+select { width: 100%; }
+.prompt { margin: 0; color: var(--muted); font-weight: 650; }
+#reviewBadge { margin: .45rem 0 0; color: var(--muted); font-weight: 700; }
+
+.word {
+  margin: .65rem 0 1.25rem;
+  font: 500 clamp(2.2rem, 7vw, 4rem)/1.12 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.options button {
+  min-height: 54px;
+  padding: .75rem 1rem;
+  background: var(--soft);
+  text-align: left;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.options button:disabled { cursor: default; }
+.options button.wrong, .feedback.wrong { background: var(--bad-bg); color: var(--bad); }
+.options button.right, .feedback.right { background: var(--good-bg); color: var(--good); }
+.feedback:empty { display: none; }
+
+.feedback {
+  margin-top: 1rem;
+  padding: .8rem 1rem;
+  border-radius: .8rem;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.feedback p { margin: .35rem 0 0; }
+#caseReference, #retry { margin-top: .7rem; }
+
+.primary {
+  margin-top: 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 750;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin: 0 0 1rem;
+}
+
+.stats > div {
+  padding: .55rem;
+  border-radius: .7rem;
+  background: var(--soft);
+  text-align: center;
+}
+
+.stats dt { color: var(--muted); font-size: .85rem; }
+.stats dd { margin: 0; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stats .accuracy { grid-column: 1 / -1; }
+.stats .accuracy dd { font-size: 1.1rem; }
+.stats .incorrect-card { padding: 0; }
+#reviewMissed { width: 100%; padding: .45rem; background: var(--soft); }
+#reviewMissed span { display: block; }
+#reviewMissed .score-label { color: var(--muted); font-size: .85rem; font-weight: 400; }
+#reviewMissed .review-label { color: var(--accent); font-size: .8rem; text-decoration: underline; }
+.study-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+
+dialog {
+  width: min(60rem, calc(100% - 1.5rem));
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop { background: #071121bb; }
+
+.dialog-title {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.dialog-title h2 { margin: 0; font-size: clamp(1.05rem, 4vw, 1.45rem); }
+.references { padding: 0 1rem 1rem; }
+.references h3 { margin: 1.4rem 0 .5rem; scroll-margin-top: 5rem; }
+#articlesFilters { display: flex; flex-wrap: wrap; gap: .65rem; margin: .7rem 0; }
+#articlesFilters > div { flex: 1 1 10rem; min-width: 0; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .6rem; }
+table { width: 100%; min-width: 35rem; border-collapse: collapse; font-size: .92rem; }
+th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); text-align: left; }
+th, tbody tr:nth-child(even) { background: var(--soft); }
+tbody tr:last-child td { border-bottom: 0; }
+
+#missedDialog { width: min(32rem, calc(100% - 1.5rem)); }
+.missed-content { padding: 1rem; }
+.missed-content p { margin: 0 0 .75rem; }
+#missedList { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+#missedList button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+
+@media (max-width: 32rem) {
+  .options { grid-template-columns: minmax(0, 1fr); }
+  .primary { width: 100%; }
+
+  #kwc-repo-search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+}
+</style>
 </head>
 <body>
-    <header class="header-bar">
-        <a href="https://github.com/kay-who-codes/Greek-Quiz" class="header-link">🇬🇷 Greek Quiz</a>
-        <div class="dropdown">
-          <button class="dropbtn" onclick="toggleDropdown()">More Apps</button>
-          <div class="dropdown-content" id="dropdownMenu">
-            <a href="https://kay-who-codes.github.io/Cards-Against-Humanity/">⬜ Cards Against Humanity</a>
-            <a href="https://kay-who-codes.github.io/Ultimate-Drinking-Cards">🍻 Ultimate Drinking Cards</a>
-            <a href="https://kay-who-codes.github.io/Kings-Cup/">🍺 Kings Cup</a>
-            <a href="https://kay-who-codes.github.io/Question-Cards/">❓ Question Cards</a>
-            <a href="https://kay-who-codes.github.io/Daily-Comic-Strips/">🗞️ Comic Strips</a>
-            <a href="https://kay-who-codes.github.io/Soundboard/">🔊 Soundboard</a>
-            <a href="https://kay-who-codes.github.io/Greek-Quiz/">🇬🇷 Greek Quiz</a>
-            <a href="https://kay-who-codes.github.io/HTML-Displayer/">👁️ HTML Viewer</a>
-            <a href="https://kay-who-codes.github.io/Calendar-Holiday-Countdown/">📅 Calendar Countdown</a>
-            <a href="https://kay-who-codes.github.io/Skint-Countdown/">⌛ Skint Countdown</a>
-            <a href="https://kay-who-codes.github.io/Song-Inspirator/">🎶 Song Inspirator</a>
-            <a href="https://kay-who-codes.github.io/Bible-Completion-Calculator/">✝️ Bible Completion Calculator</a>
-            <a href="https://kay-who-codes.github.io/Random-Bible-Verse/">✝️ Random Bible Verses</a>
-            <a href="https://kay-who-codes.github.io/Random-Numbers/">🔢 Random Number Generator</a>
-            <a href="https://kay-who-codes.github.io/Coinflip/">🪙 Coinflip</a>
-          </div>
-        </div>
-      </header>
+<header>
+  <div class="bar">
+    <a class="brand" href="https://github.com/kay-who-codes/Greek-Quiz">
+      <svg width="24" height="16" viewBox="0 0 27 18"
+           aria-hidden="true" focusable="false">
+        <path fill="#0D5EAF" d="M0 0h27v18H0z"/>
+        <path stroke="#fff" stroke-width="2"
+              d="M10 3h17 M10 7h17 M0 11h27 M0 15h27 M0 5h10 M5 0v10"/>
+      </svg>
+      <span>Greek Quiz</span>
+    </a>
+    <button type="button" id="theme">Light mode</button>
+    <div id="kwc-repo-search"></div>
+  </div>
+</header>
 
-    <div class="quiz-container quiz-page">
-        <div class="question" id="question">What is the gender and case of the word?</div>
-        <div class="options" id="options">
-            <!-- Quiz will be dynamically inserted here -->
-        </div>
-        <div id="answerFeedback"></div>
-        <div class="next-button-container">
-            <button class="next-button" id="next" style="display:none;">Next</button>
-        </div>
-        <div class="stats">
-            Correct: <span id="correct">0</span> | Incorrect: <span id="incorrect">0</span>
-        </div>
+<main>
+  <h1>Greek practice</h1>
+  <div class="layout">
+    <div class="card">
+      <label for="quizType">Quiz type</label>
+      <select id="quizType" disabled>
+        <option>Loading quiz modes…</option>
+      </select>
     </div>
 
-        <!-- quiz type selector -->
-        <div class="quiz-type-selector" id="quizTypeSelector">
-            <label for="quizType">Select Quiz Type:</label>
-            <select id="quizType" onchange="loadQuizData()">
-                <option value="word-roots">Word Roots</option>
-                <option value="greek-cases">Greek Cases</option>
-            </select>
+    <section class="card" aria-labelledby="prompt">
+      <p class="prompt" id="prompt">Choose the English meaning</p>
+      <p id="reviewBadge" hidden>Review question</p>
+      <h2 class="word" id="question" lang="grc" tabindex="-1" hidden></h2>
+      <div class="options" id="options" role="group" aria-labelledby="prompt"></div>
+      <div class="feedback" id="feedback" role="status"></div>
+      <button type="button" id="caseReference" hidden>View case in grammar tables</button>
+      <button type="button" class="primary" id="next" hidden>Next question →</button>
+      <button type="button" id="retry" hidden>Retry loading</button>
+    </section>
+
+    <div class="card">
+      <dl class="stats">
+        <div><dt>Correct</dt><dd id="correct">0</dd></div>
+        <div class="incorrect-card">
+          <dt hidden>Incorrect tries</dt>
+          <dd>
+            <button type="button" id="reviewMissed" aria-haspopup="dialog">
+              <span class="score-label">Incorrect tries</span>
+              <span id="incorrect">0</span>
+              <span class="review-label">Review missed</span>
+            </button>
+          </dd>
         </div>
-      
-
-    <button class="reset-button" id="reset">Reset</button>
-    
-    <!-- View Tables Button -->
-    <button id="viewTables" class="view-tables-button">View Tables</button>
-    
-    <!-- Modal Pop-up -->
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <span id="closeModal" class="close">&times;</span>
-            <h2>Greek Grammar Tables</h2>
-    
-            <h3>Case Usage and Function in Sentences</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Case</th>
-                        <th>Function</th>
-                        <th>Example in Greek</th>
-                        <th>Translation</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Nominative</td><td>Subject of the sentence</td><td>Ὁ φίλος ἔρχεται.</td><td>The friend is coming.</td></tr>
-                    <tr><td>Genitive</td><td>Possession, origin, or partitive sense</td><td>Τοῦ φίλου τὸ βιβλίον.</td><td>The friend's book.</td></tr>
-                    <tr><td>Dative</td><td>Indirect object, location, or means</td><td>Δίδωμι τῷ φίλῳ.</td><td>I give to the friend.</td></tr>
-                    <tr><td>Accusative</td><td>Direct object or movement</td><td>Βλέπω τὸν φίλον.</td><td>I see the friend.</td></tr>
-                    <tr><td>Vocative</td><td>Direct address</td><td>Ὦ φίλε!</td><td>O friend!</td></tr>
-                </tbody>
-            </table>
-
-            <h3>Declension Practice Table for Common Words</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Word</th>
-                        <th>Gender</th>
-                        <th>Case</th>
-                        <th>Singular</th>
-                        <th>Plural</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td rowspan="5">ἄνθρωπ-</td><td rowspan="5">Masculine</td><td>Nominative</td><td>ἄνθρωπ<b>ος</b></td><td>ἄνθρωπ<b>οι</b></td></tr>
-                    <tr><td>Genitive</td><td>ἀνθρώπ<b>ου</b></td><td>ἀνθρώπ<b>ων</b></td></tr>
-                    <tr><td>Dative</td><td>ἀνθρώπ<b>ῳ</b></td><td>ἀνθρώπ<b>οις</b></td></tr>
-                    <tr><td>Vocative</td><td>ἄνθρωπ<b>ε</b></td><td>ἄνθρωπ<b>οι</b></td></tr>
-                    <tr><td>Accusative</td><td>ἄνθρω<b>πον</b></td><td>ἀνθρώπ<b>ους</b></td></tr>
-                    <tr><td rowspan="5">θάλασσ-</td><td rowspan="5">Feminine</td><td>Nominative</td><td>θάλασσ<b>a</b></td><td>θάλασσ<b>ες</b></td></tr>
-                    <tr><td>Genitive</td><td>θαλάσσ<b>ης</b></td><td>θαλασσ<b>ῶν</b></td></tr>
-                    <tr><td>Dative</td><td>θαλάσσ<b>ῃ</b></td><td>θαλάσσ<b>αις</b></td></tr>
-                    <tr><td>Vocative</td><td>θάλασσ<b>a</b></td><td>θάλασσ<b>ες</b></td></tr>
-                    <tr><td>Accusative</td><td>θάλασσ<b>αν</b></td><td>θάλασσ<b>ας</b></td></tr>
-                </tbody>
-            </table>
-
-            <h3>Summary Table of Articles by Gender and Case</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Gender</th>
-                        <th>Case</th>
-                        <th>Singular (Article, Ending)</th>
-                        <th>Plural (Article, Ending)</th>
-                        <th>English Equivalent</th>
-                        <th>Example (Masc: λόγος, Fem: δόξα, Neut: δῶρον)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Masculine</td>
-                        <td>Nominative</td>
-                        <td>ὁ, -ός</td>
-                        <td>οἱ, -οί</td>
-                        <td>"the" (subject)</td>
-                        <td>ὁ λόγος / οἱ λόγοι</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Genitive</td>
-                        <td>τοῦ, -οῦ</td>
-                        <td>τῶν, -ῶν</td>
-                        <td>"of the"</td>
-                        <td>τοῦ λόγου / τῶν λόγων</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Dative</td>
-                        <td>τῷ, -ῷ</td>
-                        <td>τοῖς, -οῖς</td>
-                        <td>"to/for the"</td>
-                        <td>τῷ λόγῳ / τοῖς λόγοις</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Accusative</td>
-                        <td>τόν, -όν</td>
-                        <td>τούς, -ούς</td>
-                        <td>"the" (object)</td>
-                        <td>τόν λόγον / τούς λόγους</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Vocative</td>
-                        <td>(same as nom.), -έ</td>
-                        <td>(same as nom.), -οί</td>
-                        <td>"O!" (addressing)</td>
-                        <td>ὦ λόγε / ὦ λόγοι</td>
-                    </tr>
-                    <tr>
-                        <td>Feminine</td>
-                        <td>Nominative</td>
-                        <td>ἡ, -ά</td>
-                        <td>αἱ, -αί</td>
-                        <td>"the" (subject)</td>
-                        <td>ἡ δόξα / αἱ δόξαι</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Genitive</td>
-                        <td>τῆς, -ῆς</td>
-                        <td>τῶν, -ῶν</td>
-                        <td>"of the"</td>
-                        <td>τῆς δόξης / τῶν δόξων</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Dative</td>
-                        <td>τῇ, -ῇ</td>
-                        <td>ταῖς, -αῖς</td>
-                        <td>"to/for the"</td>
-                        <td>τῇ δόξῃ / ταῖς δόξαις</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Accusative</td>
-                        <td>τήν, -άν</td>
-                        <td>τάς, -άς</td>
-                        <td>"the" (object)</td>
-                        <td>τήν δόξαν / τάς δόξας</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Vocative</td>
-                        <td>(same as nom.), -ά</td>
-                        <td>(same as nom.), -αί</td>
-                        <td>"O!" (addressing)</td>
-                        <td>ὦ δόξα / ὦ δόξαι</td>
-                    </tr>
-                    <tr>
-                        <td>Neuter</td>
-                        <td>Nominative</td>
-                        <td>τό, -όν</td>
-                        <td>τά, -ά</td>
-                        <td>"the"</td>
-                        <td>τό δῶρον / τά δῶρα</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Genitive</td>
-                        <td>τοῦ, -οῦ</td>
-                        <td>τῶν, -ῶν</td>
-                        <td>"of the"</td>
-                        <td>τοῦ δώρου / τῶν δώρων</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Dative</td>
-                        <td>τῷ, -ῷ</td>
-                        <td>τοῖς, -οῖς</td>
-                        <td>"to/for the"</td>
-                        <td>τῷ δώρῳ / τοῖς δώροις</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Accusative</td>
-                        <td>τό, -όν</td>
-                        <td>τά, -ά</td>
-                        <td>"the"</td>
-                        <td>τό δῶρον / τά δῶρα</td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>Vocative</td>
-                        <td>(same as nom.), -όν</td>
-                        <td>(same as nom.), -ά</td>
-                        <td>"O!"</td>
-                        <td>ὦ δῶρον / ὦ δῶρα</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3>Diphthong Pronunciation Guide</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Diphthong</th>
-                            <th>Pronunciation (IPA)</th>
-                            <th>Example Words</th>
-                            <th>Explanation</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>αι</td>
-                            <td>ai</td>
-                            <td>αἰών (aion, "age")</td>
-                            <td>Like the "i" in "kite."</td>
-                        </tr>
-                        <tr>
-                            <td>ει</td>
-                            <td>ei</td>
-                            <td>εἶδος (eidos, "form")</td>
-                            <td>Like the "ei" in "rein" or the "ay" in "say."</td>
-                        </tr>
-                        <tr>
-                            <td>οι</td>
-                            <td>oi</td>
-                            <td>οἶκος (oikos, "house")</td>
-                            <td>Like the "oy" in "boy."</td>
-                        </tr>
-                        <tr>
-                            <td>υι</td>
-                            <td>yi</td>
-                            <td>υἱός (huios, "son")</td>
-                            <td>Like "ee" in "see" with a "y" sound at the beginning.</td>
-                        </tr>
-                        <tr>
-                            <td>αυ</td>
-                            <td>au, af, av</td>
-                            <td>αὐτός (avtos, "he/she/it")</td>
-                            <td>The "ow" in "how.". The "af" in "after."</td>
-                        </tr>
-                        <tr>
-                            <td>ευ</td>
-                            <td>eu</td>
-                            <td>εὐτυχία (eutychia, "happiness")</td>
-                            <td>Like "eu" in "feud" or "ew" in "few."</td>
-                        </tr>
-                        <tr>
-                            <td>ηυ</td>
-                            <td>eu</td>
-                            <td>ηὐτός (eutos, "he/she/it")</td>
-                            <td>Like "eu" in "feud," but slightly softer.</td>
-                        </tr>
-                        <tr>
-                            <td>ου</td>
-                            <td>ou</td>
-                            <td>οὐρανός (ouranos, "sky")</td>
-                            <td>Like the "oo" in "food."</td>
-                        </tr>
-                        <tr>
-                            <td>ωι</td>
-                            <td>oi</td>
-                            <td>ὠΐδιον (oidion, "little song")</td>
-                            <td>Like the "oy" in "boy," but with a longer duration.</td>
-                        </tr>
-                        <tr>
-                            <td>υω</td>
-                            <td>wo</td>
-                            <td>δύσκολος (dyskolos, "difficult")</td>
-                            <td>Like the "wo" in "wonder."</td>
-                        </tr>
-                    </tbody>
-                </table>
-        </div>
+        <div class="accuracy"><dt>First-try accuracy</dt><dd id="accuracy">—</dd></div>
+      </dl>
+      <div class="study-actions">
+        <button type="button" id="tables">View tables</button>
+        <button type="button" id="reset">Reset score</button>
+      </div>
     </div>
+  </div>
+</main>
 
-    
-    
-    <footer>
-        <button id="darkModeToggle" class="dark-mode-toggle">Toggle Dark Mode</button>
-    </footer>
+<dialog id="dialog" aria-labelledby="tablesTitle">
+  <div class="dialog-title">
+    <h2 id="tablesTitle">Greek Grammar Tables</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <div class="references">
+    <p id="referenceStatus" role="status" hidden></p>
+    <div id="references"></div>
+  </div>
+</dialog>
 
-    <script src="quiz.js"></script>
+<dialog id="missedDialog" aria-labelledby="missedTitle">
+  <div class="dialog-title">
+    <h2 id="missedTitle">Review missed questions</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <div class="missed-content">
+    <p id="missedMessage"></p>
+    <ul id="missedList"></ul>
+  </div>
+</dialog>
+
+<script>
+const byId = id => document.getElementById(id);
+const quizType = byId("quizType");
+const question = byId("question");
+const prompt = byId("prompt");
+const options = byId("options");
+const feedback = byId("feedback");
+const next = byId("next");
+const retry = byId("retry");
+const caseReference = byId("caseReference");
+const reviewBadge = byId("reviewBadge");
+const dialog = byId("dialog");
+const missedDialog = byId("missedDialog");
+
+const quizModes = Object.create(null);
+const quizzesFolder = new URL("./Quizzes/", document.baseURI);
+
+const articlesTableIndex = 2;
+const genderNames = ["Masculine", "Feminine", "Neuter"];
+const caseNames = ["Nominative", "Genitive", "Accusative", "Vocative", "Dative"];
+const articleCases = ["Nominative", "Genitive", "Accusative", "Dative"];
+const reviewDelay = 2;
+const practice = new Map();
+
+let data = [];
+let current = null;
+let correct = 0;
+let incorrect = 0;
+let requestNumber = 0;
+let answered = false;
+let attempted = false;
+let firstTryCorrect = 0;
+let firstTries = 0;
+
+async function fetchJson(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error("HTTP " + response.status + " for " + file);
+  return response.json();
+}
+
+function articleCue(item) {
+  return [item.gender, item.case, item.singularPlural].join(" · ");
+}
+
+function expandArticleQuestions(bank) {
+  if (!Array.isArray(bank?.nouns) || !bank.forms) {
+    throw new Error("Expected nouns and article forms");
+  }
+
+  const questions = [];
+
+  for (const noun of bank.nouns) {
+    if (typeof noun?.word !== "string" || !noun.word.trim() ||
+        !genderNames.includes(noun.gender)) {
+      throw new Error("Each article noun needs a word and a valid gender");
+    }
+
+    const forms = bank.forms[noun.gender];
+
+    for (const grammaticalCase of articleCases) {
+      const pair = forms?.[grammaticalCase];
+      if (!Array.isArray(pair) || pair.length !== 2 ||
+          pair.some(form => typeof form !== "string" || !form.trim())) {
+        throw new Error("Expected singular and plural forms for " + noun.gender + " " + grammaticalCase);
+      }
+
+      pair.forEach((article, index) => {
+        questions.push({
+          word: noun.word.trim(),
+          gender: noun.gender,
+          translation: noun.translation,
+          case: grammaticalCase,
+          singularPlural: index === 0 ? "Singular" : "Plural",
+          article: article.trim().normalize("NFC")
+        });
+      });
+    }
+  }
+
+  return questions;
+}
+
+function modePractice() {
+  const mode = quizType.value;
+  if (!practice.has(mode)) {
+    practice.set(mode, { completed: 0, pending: new Map() });
+  }
+  return practice.get(mode);
+}
+
+function questionKey(item) {
+  const { wordKey, answerKey } = quizModes[quizType.value];
+  return JSON.stringify([
+    item[wordKey], item[answerKey], item.case,
+    item.singularPlural, item.gender, item.translation
+  ]);
+}
+
+function shuffled(values) {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function updateScore() {
+  byId("correct").textContent = correct;
+  byId("incorrect").textContent = incorrect;
+  byId("accuracy").textContent = firstTries
+    ? Math.round(firstTryCorrect / firstTries * 100) + "% (" + firstTryCorrect + "/" + firstTries + ")"
+    : "—";
+}
+
+function clearFeedback() {
+  feedback.replaceChildren();
+  feedback.className = "feedback";
+  next.hidden = true;
+  retry.hidden = true;
+  caseReference.hidden = true;
+  reviewBadge.hidden = true;
+}
+
+function answerChoices(mode, answer) {
+  if (mode === "greek-cases") return [...new Set([...caseNames, answer])];
+
+  const { answerKey } = quizModes[mode];
+  const available = [...new Set(data.map(item => item[answerKey]))]
+    .filter(choice => choice !== answer);
+
+  if (mode === "choose-article") {
+    const sameGender = new Set(data
+      .filter(item => item.gender === current.gender)
+      .map(item => item.article));
+
+    const nearby = available.filter(choice => sameGender.has(choice));
+    const others = available.filter(choice => !sameGender.has(choice));
+    const distractors = [...shuffled(nearby), ...shuffled(others)].slice(0, 3);
+    return shuffled([answer, ...distractors]);
+  }
+
+  return shuffled([answer, ...shuffled(available).slice(0, 3)]);
+}
+
+function showQuestion(moveFocus = false, reviewItem = null) {
+  if (!data.length) return;
+
+  clearFeedback();
+  answered = false;
+  attempted = false;
+
+  const { completed, pending } = modePractice();
+  const currentKey = current && questionKey(current);
+  const due = data
+    .filter(item => pending.get(questionKey(item)) <= completed)
+    .sort((left, right) => pending.get(questionKey(left)) - pending.get(questionKey(right)));
+  const alternatives = data.filter(item => questionKey(item) !== currentKey);
+  const fresh = alternatives.filter(item => !pending.has(questionKey(item)));
+  const pool = fresh.length ? fresh : alternatives.length ? alternatives : data;
+
+  current = reviewItem ?? due[0] ?? pool[Math.floor(Math.random() * pool.length)];
+  reviewBadge.hidden = !pending.has(questionKey(current));
+
+  const mode = quizType.value;
+  const settings = quizModes[mode];
+  const isArticle = mode === "choose-article";
+  const answer = current[settings.answerKey];
+
+  prompt.textContent = isArticle
+    ? settings.prompt + " · " + articleCue(current)
+    : settings.prompt;
+  question.textContent = current[settings.wordKey];
+  question.hidden = false;
+
+  options.replaceChildren();
+  for (const choice of answerChoices(mode, answer)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = choice;
+    if (isArticle) button.lang = "grc";
+    button.addEventListener("click", () => checkAnswer(choice, answer, button, mode));
+    options.append(button);
+  }
+
+  if (moveFocus) question.focus();
+}
+
+const wrongSound = new Audio("./AppFiles/SFX/wrong.mp3");
+const rightSound = new Audio("./AppFiles/SFX/right.mp3");
+
+function playAnswerSound(isCorrect) {
+  const sound = isCorrect ? rightSound : wrongSound;
+  const otherSound = isCorrect ? wrongSound : rightSound;
+
+  otherSound.pause();
+  sound.currentTime = 0;
+  sound.play().catch(error => {
+    console.warn("Could not play answer sound:", error);
+  });
+}
+
+function checkAnswer(choice, answer, button, mode) {
+  if (answered) return;
+
+  const isCorrect = choice === answer;
+    playAnswerSound(isCorrect);
+  const isFirstTry = !attempted;
+  const session = modePractice();
+  const { completed, pending } = session;
+  const key = questionKey(current);
+
+  if (isFirstTry) {
+    attempted = true;
+    firstTries++;
+    if (isCorrect) firstTryCorrect++;
+    else pending.set(key, completed + 1 + reviewDelay);
+  }
+
+  if (!isCorrect) {
+    incorrect++;
+    updateScore();
+    button.classList.add("wrong");
+    button.append(" ✕");
+    button.disabled = true;
+    feedback.className = "feedback wrong";
+    feedback.textContent = "Incorrect. Try again.";
+    options.querySelector("button:not(:disabled)")?.focus();
+    return;
+  }
+
+  answered = true;
+  session.completed++;
+  if (isFirstTry) pending.delete(key);
+  correct++;
+  updateScore();
+
+  button.classList.add("right");
+  button.append(" ✓");
+  for (const option of options.children) option.disabled = true;
+
+  feedback.className = "feedback right";
+  const result = document.createElement("strong");
+  result.textContent = "Correct!";
+  feedback.replaceChildren(result);
+
+  let details;
+
+  if (mode === "choose-article") {
+    details = [
+      ["Definite article", current.article, "grc"],
+      ["Form", articleCue(current)],
+      ["Noun meaning", current.translation]
+    ];
+  } else if (mode === "greek-cases") {
+    details = [
+      ["Word case", [current.singularPlural, current.gender, current.case]
+        .filter(Boolean).join(", ")],
+      ["Translation", current.translation]
+    ];
+  } else if (mode === "word-roots") {
+    details = [
+      ["Translation", current.english],
+      ["Origin", current.origin],
+      ["Etymology", current.etymology],
+      ["Examples", current.examples]
+    ];
+  } else {
+    details = [
+      [mode === "verb-forms" ? "Verb form" : "Answer", answer],
+      ["Translation", current.translation],
+      ["Explanation", current.explanation]
+    ];
+  }
+
+  for (const [label, value, language] of details) {
+    if (value == null || value === "") continue;
+
+    const line = document.createElement("p");
+    const name = document.createElement("strong");
+    name.textContent = label + ": ";
+
+    const content = document.createElement("span");
+    if (language) content.lang = language;
+    content.textContent = Array.isArray(value) ? value.join(", ") : String(value);
+
+    line.append(name, content);
+    feedback.append(line);
+  }
+
+  caseReference.hidden = !["greek-cases", "choose-article"].includes(mode);
+  next.hidden = false;
+  next.focus();
+}
+
+async function loadQuiz(moveFocus = false) {
+  const request = ++requestNumber;
+  const mode = quizType.value;
+  const { file, wordKey, answerKey, prompt: instruction } = quizModes[mode];
+
+  data = [];
+  current = null;
+  clearFeedback();
+  options.replaceChildren();
+  question.hidden = true;
+  prompt.textContent = instruction;
+  feedback.textContent = "Loading questions…";
+
+  try {
+    const payload = await fetchJson(new URL(encodeURIComponent(file), quizzesFolder));
+    if (request !== requestNumber) return;
+
+    const rows = mode === "choose-article" ? expandArticleQuestions(payload) : payload;
+    if (!Array.isArray(rows)) throw new Error("Expected an array of questions");
+
+    const valid = rows.filter(row =>
+      typeof row?.[wordKey] === "string" && row[wordKey].trim() &&
+      typeof row?.[answerKey] === "string" && row[answerKey].trim()
+    ).map(row => ({ ...row, [answerKey]: row[answerKey].trim() }));
+
+    if (!valid.length) throw new Error("No valid questions");
+
+    data = valid;
+    showQuestion(moveFocus);
+  } catch (error) {
+    if (request !== requestNumber) return;
+
+    console.error("Could not load " + file, error);
+    feedback.className = "feedback wrong";
+    feedback.textContent =
+      "Could not load " + file + ". Check that it is beside index.html and serve the folder over HTTP.";
+    retry.hidden = false;
+    if (moveFocus) retry.focus();
+  }
+}
+
+quizType.addEventListener("change", () => loadQuiz());
+retry.addEventListener("click", () => {
+  if (quizType.disabled) loadQuizCatalog();
+  else loadQuiz(true);
+});
+next.addEventListener("click", () => showQuestion(true));
+
+byId("reset").addEventListener("click", () => {
+  correct = 0;
+  incorrect = 0;
+  firstTryCorrect = 0;
+  firstTries = 0;
+  practice.clear();
+  updateScore();
+  showQuestion(true);
+});
+
+byId("reviewMissed").addEventListener("click", () => {
+  const { pending } = modePractice();
+  const questions = new Map(data.map(item => [questionKey(item), item]));
+  const mode = quizType.value;
+  const wordKey = quizModes[mode]?.wordKey;
+  const list = byId("missedList");
+  list.replaceChildren();
+
+  for (const key of pending.keys()) {
+    const item = questions.get(key);
+    if (!item) continue;
+
+    const entry = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+
+    const word = document.createElement("span");
+    word.lang = "grc";
+    word.textContent = item[wordKey];
+    button.append(word);
+    if (mode === "choose-article") button.append(" — " + articleCue(item));
+
+    button.addEventListener("click", () => {
+      missedDialog.close();
+      showQuestion(true, item);
+    });
+
+    entry.append(button);
+    list.append(entry);
+  }
+
+  byId("missedMessage").textContent = list.childElementCount
+    ? "Choose a question to retry now. It will replace the current question."
+    : data.length
+      ? "There are no questions waiting for review in this quiz mode."
+      : "Load the quiz to see questions waiting for review.";
+
+  missedDialog.showModal();
+});
+
+function renderTables(referenceTables) {
+  const container = byId("references");
+  const fragment = document.createDocumentFragment();
+
+  referenceTables.forEach(([title, headings, rows], index) => {
+    const heading = document.createElement("h3");
+    heading.id = "reference-" + index;
+    heading.textContent = title;
+
+    const scroll = document.createElement("div");
+    scroll.className = "table-scroll";
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-labelledby", heading.id);
+
+    const table = document.createElement("table");
+    const headerRow = table.createTHead().insertRow();
+    for (const label of headings) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = label;
+      headerRow.append(cell);
+    }
+
+    const body = table.createTBody();
+    let rowGender = "";
+
+    for (let values of rows) {
+      const row = body.insertRow();
+      if (index === articlesTableIndex) {
+        rowGender = values[0] || rowGender;
+        row.dataset.gender = rowGender;
+        row.dataset.case = values[1];
+        values = [rowGender, ...values.slice(1)];
+      }
+
+      for (const value of values) {
+        const cell = row.insertCell();
+        if (Array.isArray(value)) {
+          const [text, span] = value;
+          cell.textContent = text;
+          cell.rowSpan = span;
+        } else {
+          const [stem, ending] = value.split("~");
+          cell.textContent = stem;
+          if (ending) {
+            const bold = document.createElement("strong");
+            bold.textContent = ending;
+            cell.append(bold);
+          }
+        }
+      }
+    }
+
+    scroll.append(table);
+    fragment.append(heading);
+
+    if (index === articlesTableIndex) {
+      heading.tabIndex = -1;
+      const filters = document.createElement("div");
+      filters.id = "articlesFilters";
+
+      for (const [id, labelText, choices] of [
+        ["genderFilter", "Gender", genderNames],
+        ["caseFilter", "Case", caseNames]
+      ]) {
+        const field = document.createElement("div");
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.textContent = labelText;
+
+        const select = document.createElement("select");
+        select.id = id;
+        select.append(new Option("All", ""));
+        for (const choice of choices) select.append(new Option(choice, choice));
+        select.addEventListener("change", filterArticles);
+
+        field.append(label, select);
+        filters.append(field);
+      }
+
+      fragment.append(filters);
+    }
+
+    fragment.append(scroll);
+  });
+
+  container.replaceChildren(fragment);
+}
+
+function filterArticles() {
+  const gender = byId("genderFilter").value;
+  const grammaticalCase = byId("caseFilter").value;
+
+  for (const row of dialog.querySelectorAll("tr[data-gender]")) {
+    row.hidden = Boolean(
+      (gender && row.dataset.gender !== gender) ||
+      (grammaticalCase && row.dataset.case !== grammaticalCase)
+    );
+  }
+}
+
+function setReferenceFilters(gender, grammaticalCase) {
+  const normalise = value => String(value ?? "").trim().toLowerCase();
+  byId("genderFilter").value =
+    genderNames.find(name => normalise(name) === normalise(gender)) ?? "";
+  byId("caseFilter").value =
+    caseNames.find(name => normalise(name) === normalise(grammaticalCase)) ?? "";
+  filterArticles();
+}
+
+let referenceLoad = null;
+let referenceOpenRequest = 0;
+
+function loadReferenceTables() {
+  if (!referenceLoad) {
+    referenceLoad = fetchJson("reference-tables.json").then(tables => {
+      if (!Array.isArray(tables) || !tables[articlesTableIndex]) {
+        throw new Error("Expected reference tables, including the article summary");
+      }
+      renderTables(tables);
+    }).catch(error => {
+      referenceLoad = null;
+      throw error;
+    });
+  }
+  return referenceLoad;
+}
+
+async function openReferenceTables({ gender, grammaticalCase, jumpToArticles } = {}) {
+  const request = ++referenceOpenRequest;
+  const status = byId("referenceStatus");
+  const references = byId("references");
+
+  status.textContent = "Loading grammar tables…";
+  status.hidden = false;
+  references.hidden = true;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+
+  try {
+    await loadReferenceTables();
+    if (!dialog.open || request !== referenceOpenRequest) return;
+
+    setReferenceFilters(gender, grammaticalCase);
+    status.hidden = true;
+    references.hidden = false;
+
+    if (jumpToArticles) {
+      const heading = byId("reference-" + articlesTableIndex);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    }
+  } catch (error) {
+    if (!dialog.open || request !== referenceOpenRequest) return;
+
+    console.error("Could not load grammar tables", error);
+    status.textContent =
+      "Could not load reference-tables.json. Check that it is beside index.html, then reopen the tables to retry.";
+  }
+}
+
+byId("tables").addEventListener("click", () => openReferenceTables());
+
+caseReference.addEventListener("click", () => {
+  openReferenceTables({
+    gender: current.gender,
+    grammaticalCase: current.case,
+    jumpToArticles: true
+  });
+});
+
+dialog.addEventListener("click", event => {
+  if (event.target !== dialog) return;
+
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) {
+    dialog.close();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (
+    event.defaultPrevented || event.repeat || event.isComposing ||
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+    document.querySelector("dialog[open]")
+  ) return;
+
+  const target = event.target;
+  if (target instanceof HTMLElement && (
+    target.isContentEditable ||
+    target.closest("input, textarea, select, [role='textbox']")
+  )) return;
+
+  if (/^[1-5]$/.test(event.key)) {
+    const answer = options.children[Number(event.key) - 1];
+    if (!(answer instanceof HTMLButtonElement) || answer.disabled) return;
+
+    event.preventDefault();
+    answer.click();
+    return;
+  }
+
+  if (event.key === "Enter" && !next.hidden && !next.disabled) {
+    if (target instanceof Element && target.closest("button, a[href], summary")) return;
+
+    event.preventDefault();
+    next.click();
+  }
+});
+
+const themeButton = byId("theme");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+}
+
+try {
+  applyTheme(localStorage.getItem("theme") === "light" ? "light" : "dark");
+} catch {
+  applyTheme("dark");
+}
+
+themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(theme);
+
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // The theme still applies for this page when storage is unavailable.
+  }
+});
+
+async function loadQuizCatalog() {
+  quizType.disabled = true;
+  retry.hidden = true;
+  feedback.className = "feedback";
+  feedback.textContent = "Loading quiz modes…";
+
+  try {
+    const catalog = await fetchJson(new URL("index.json", quizzesFolder));
+    if (!Array.isArray(catalog) || !catalog.length) {
+      throw new Error("Expected a non-empty quiz catalog");
+    }
+
+    const required = ["id", "title", "file", "prompt", "wordKey", "answerKey"];
+    const ids = new Set();
+
+    for (const mode of catalog) {
+      if (!required.every(key => typeof mode?.[key] === "string" && mode[key].trim()) ||
+          !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(mode.id) ||
+          !/^[a-z0-9][a-z0-9_-]*\.json$/i.test(mode.file) ||
+          mode.file.toLowerCase() === "index.json" ||
+          ids.has(mode.id)) {
+        throw new Error("The quiz catalog contains an invalid or duplicate entry");
+      }
+
+      ids.add(mode.id);
+    }
+
+    quizType.replaceChildren();
+
+    for (const mode of catalog) {
+      quizModes[mode.id] = mode;
+      quizType.append(new Option(mode.title, mode.id));
+    }
+
+    quizType.disabled = false;
+    await loadQuiz();
+  } catch (error) {
+    console.error("Could not load the quiz catalog", error);
+    feedback.className = "feedback wrong";
+    feedback.textContent =
+      "Could not load " + file + ". Check that it is in Quizzes/ and serve the app over HTTP.";
+    retry.hidden = false;
+  }
+}
+
+loadQuizCatalog();
+</script>
+
+<script>
+window.KWC_REPO_SEARCH = {
+  user: "kay-who-codes",
+  mount: "#kwc-repo-search",
+  placeholder: "Search apps"
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/gh/kay-who-codes/Kay-App-Assets@main/Headers/Header.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+{
+  "nouns": [
+    { "word": "λόγος", "gender": "Masculine", "translation": "word" },
+    { "word": "ἄνθρωπος", "gender": "Masculine", "translation": "person" },
+    { "word": "δόξα", "gender": "Feminine", "translation": "glory" },
+    { "word": "θάλασσα", "gender": "Feminine", "translation": "sea" },
+    { "word": "δῶρον", "gender": "Neuter", "translation": "gift" },
+    { "word": "βιβλίον", "gender": "Neuter", "translation": "book" }
+  ],
+  "forms": {
+    "Masculine": {
+      "Nominative": ["ὁ", "οἱ"],
+      "Genitive": ["τοῦ", "τῶν"],
+      "Accusative": ["τόν", "τούς"],
+      "Dative": ["τῷ", "τοῖς"]
+    },
+    "Feminine": {
+      "Nominative": ["ἡ", "αἱ"],
+      "Genitive": ["τῆς", "τῶν"],
+      "Accusative": ["τήν", "τάς"],
+      "Dative": ["τῇ", "ταῖς"]
+    },
+    "Neuter": {
+      "Nominative": ["τό", "τά"],
+      "Genitive": ["τοῦ", "τῶν"],
+      "Accusative": ["τό", "τά"],
+      "Dative": ["τῷ", "τοῖς"]
+    }
+  }
+}

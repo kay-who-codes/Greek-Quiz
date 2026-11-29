@@ -1,0 +1,26 @@
+[
+  {
+    "word": "λύω",
+    "answer": "First-person singular",
+    "translation": "I loosen",
+    "explanation": "The ending -ω marks the first-person singular here."
+  },
+  {
+    "word": "λύεις",
+    "answer": "Second-person singular",
+    "translation": "You loosen",
+    "explanation": "The ending -εις marks the second-person singular."
+  },
+  {
+    "word": "λύομεν",
+    "answer": "First-person plural",
+    "translation": "We loosen",
+    "explanation": "The ending -ομεν marks the first-person plural."
+  },
+  {
+    "word": "λύετε",
+    "answer": "Second-person plural",
+    "translation": "You all loosen",
+    "explanation": "The ending -ετε marks the second-person plural."
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "word-roots",
+    "title": "Greek Roots",
+    "file": "greek-roots.json",
+    "prompt": "Choose the English meaning",
+    "wordKey": "root",
+    "answerKey": "english"
+  },
+  {
+    "id": "greek-cases",
+    "title": "Greek Cases",
+    "file": "greek-cases.json",
+    "prompt": "Choose the grammatical case",
+    "wordKey": "word",
+    "answerKey": "case"
+  },
+  {
+    "id": "choose-article",
+    "title": "Choose the Article",
+    "file": "choose-the-article.json",
+    "prompt": "Choose the definite article",
+    "wordKey": "word",
+    "answerKey": "article"
+  },
+  {
+    "id": "verb-forms",
+    "title": "Identify the Verb Form",
+    "file": "verb-forms.json",
+    "prompt": "Identify the person and number · Present active indicative",
+    "wordKey": "word",
+    "answerKey": "answer"
+  },
+  {
+    "id": "greek-prepositions-in-context",
+    "title": "Greek Prepositions in Context",
+    "file": "greek-prepositions-in-context.json",
+    "prompt": "Choose the English meaning of the whole Greek phrase.",
+    "wordKey": "word",
+    "answerKey": "answer"
+  },
+  {
+    "id": "ancient-greek-letters-and-diphthongs",
+    "title": "Ancient Greek Letters and Diphthongs",
+    "file": "ancient-greek-letters-and-diphthongs.json",
+    "prompt": "Choose the reconstructed Classical Attic pronunciation. The choices use IPA, and ː marks a long sound.",
+    "wordKey": "word",
+    "answerKey": "answer"
+  }
+]
